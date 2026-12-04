@@ -969,3 +969,26 @@ SELECT
     SUM(total_orders = 1) AS one_time_customers,
     SUM(total_orders > 1) AS repeat_customers
 FROM customer_orders;
+
+
+-- Demo test for the monthly sales based on the category 
+
+SELECT
+    p.category,
+    DATE_FORMAT(o.orders_date, '%Y-%m') AS sales_month,
+    ROUND(SUM(oi.total_amount), 2) AS delivered_revenue
+FROM orders o
+JOIN order_items oi
+    ON o.order_id = oi.order_id
+JOIN products p
+    ON oi.product_id = p.product_id
+WHERE o.order_status = 'Delivered'
+  AND o.orders_date >= '2026-07-01'
+  AND o.orders_date < '2026-09-01'
+GROUP BY
+    p.category,
+    DATE_FORMAT(o.orders_date, '%Y-%m')
+ORDER BY
+    p.category,
+    sales_month;
+    
